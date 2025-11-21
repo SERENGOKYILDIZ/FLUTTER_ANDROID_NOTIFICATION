@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 void main() {
   runApp(const MyApp());
@@ -26,6 +27,31 @@ class Anasayfa extends StatefulWidget {
 }
 
 class _AnasayfaState extends State<Anasayfa> {
+
+  var flp = FlutterLocalNotificationsPlugin();
+
+  Future<void> Kurulum() async {
+    /// Bildirim ikonu
+    var androidAyari = const AndroidInitializationSettings("@mipmap/ic_launcher");
+    var iosAyari = const DarwinInitializationSettings();
+    var kurulumAyari = InitializationSettings(android: androidAyari, iOS: iosAyari);
+
+    await flp.initialize(kurulumAyari, onDidReceiveNotificationResponse: bildirimSecilme);
+  }
+
+  Future<void> bildirimSecilme(NotificationResponse notificationResponse) async {
+    var payload = notificationResponse.payload; /// Gelen veriyi çeker
+    if(payload != null){
+      print("Bildirim seçildi: $payload");
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    Kurulum();
+  }
 
   @override
   Widget build(BuildContext context) {
