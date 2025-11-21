@@ -26,6 +26,7 @@ class Anasayfa extends StatefulWidget {
 }
 
 class _AnasayfaState extends State<Anasayfa> {
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -35,9 +36,20 @@ class _AnasayfaState extends State<Anasayfa> {
       ),
       body: Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: <Widget>[
+            ElevatedButton(
+              child: Text("Bildirim Oluştur"),
+              onPressed: (){
 
+              },
+            ),
+            ElevatedButton(
+              child: Text("Bildirim Oluştur (Geçimeli)"),
+              onPressed: (){
+
+              },
+            ),
           ],
         ),
       ),
