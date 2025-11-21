@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest_all.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
 
 void main() {
   runApp(const MyApp());
@@ -81,7 +83,60 @@ class _AnasayfaState extends State<Anasayfa> {
       iOS: iosBildirimDetay
     );
 
-    await flp.show(0, "Başlık", "İçerik", bildirimDetay, payload: "Payload İçerik");
+    await flp.show(
+        0,
+        "Başlık",
+        "İçerik",
+        bildirimDetay,
+        payload: "Payload İçerik"
+    );
+  }
+
+  Future<void> bildirimGecikmeliGoster() async {
+    var androidPlatform = flp.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+
+    if (androidPlatform != null) {
+      await androidPlatform.requestNotificationsPermission(); ///-> Bildirim izni
+      await androidPlatform.requestExactAlarmsPermission();   ///-> Alarm izni
+    }
+
+    var androidBildirimDetay = const AndroidNotificationDetails(
+        "kanal_v6",
+        "Gecikmeli Başlık",
+        channelDescription: "kanal açıklama",
+        priority: Priority.max,      // High yerine Max
+        importance: Importance.max,  // Max önem düzeyi
+        playSound: true,             // Ses çalsın
+        enableVibration: true,       // Titreşim olsun
+        fullScreenIntent: true,      // Bazı durumlarda ekrana zorla basar
+        icon: "@mipmap/ic_launcher"
+    );
+
+    var iosBildirimDetay = const DarwinNotificationDetails();
+
+    var bildirimDetay = NotificationDetails(
+        android: androidBildirimDetay,
+        iOS: iosBildirimDetay
+    );
+
+    tz.initializeTimeZones();
+    tz.setLocalLocation(tz.getLocation('Europe/Istanbul'));
+
+    var gecikme = tz.TZDateTime.now(tz.local).add(const Duration(seconds: 10));
+    print("Şu anki saat: ${tz.TZDateTime.now(tz.local)}");
+    print("Bildirim saati: $gecikme"); // Konsolda bu saati kontrol et
+
+    await flp.zonedSchedule(
+        0,
+        "Gecikmeli Başlık",
+        "İçerik",
+        gecikme,
+        NotificationDetails(android: androidBildirimDetay, iOS: const DarwinNotificationDetails()),
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle, // İzin istediğimiz için artık hata vermez
+        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        payload: "Payload"
+    );
   }
 
   @override
@@ -103,8 +158,8 @@ class _AnasayfaState extends State<Anasayfa> {
             ),
             ElevatedButton(
               child: Text("Bildirim Oluştur (Geçimeli)"),
-              onPressed: (){
-
+              onPressed: () async {
+                bildirimGecikmeliGoster();
               },
             ),
           ],
