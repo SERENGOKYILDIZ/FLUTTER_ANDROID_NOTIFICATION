@@ -36,7 +36,10 @@ class _AnasayfaState extends State<Anasayfa> {
     var iosAyari = const DarwinInitializationSettings();
     var kurulumAyari = InitializationSettings(android: androidAyari, iOS: iosAyari);
 
-    await flp.initialize(kurulumAyari, onDidReceiveNotificationResponse: bildirimSecilme);
+    await flp.initialize(
+      kurulumAyari,
+      onDidReceiveNotificationResponse: bildirimSecilme,
+    );
   }
 
   Future<void> bildirimSecilme(NotificationResponse notificationResponse) async {
@@ -53,6 +56,34 @@ class _AnasayfaState extends State<Anasayfa> {
     Kurulum();
   }
 
+  Future<void> bildirimGoster() async {
+    // Android 13 ve üzeri için izin isteme kodu.
+    // Bu olmazsa bildirim asla gözükmez.
+    var androidPlatform = flp.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (androidPlatform != null) {
+      await androidPlatform.requestNotificationsPermission();
+    }
+    /////// Yukarısı izin istiyor yoksa
+
+    var androidBildirimDetay = const AndroidNotificationDetails(
+        "kanal id",
+        "kanal başlık",
+        channelDescription: "kanal açıklama",
+        priority: Priority.high,
+        importance: Importance.max
+    );
+
+    var iosBildirimDetay = const DarwinNotificationDetails();
+
+    var bildirimDetay = NotificationDetails(
+      android: androidBildirimDetay,
+      iOS: iosBildirimDetay
+    );
+
+    await flp.show(0, "Başlık", "İçerik", bildirimDetay, payload: "Payload İçerik");
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -67,7 +98,7 @@ class _AnasayfaState extends State<Anasayfa> {
             ElevatedButton(
               child: Text("Bildirim Oluştur"),
               onPressed: (){
-
+                bildirimGoster();
               },
             ),
             ElevatedButton(
